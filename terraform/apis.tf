@@ -8,6 +8,8 @@ locals {
     "artifactregistry.${local.api_suffix}",
     "storage.${local.api_suffix}",
     "iam.${local.api_suffix}",
+    "iamcredentials.${local.api_suffix}",
+    "sts.${local.api_suffix}",
   ])
 }
 
