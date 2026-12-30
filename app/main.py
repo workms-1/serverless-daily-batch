@@ -83,7 +83,7 @@ def send_webhook(webhook_url: str, message: str) -> None:
     """Webhook URLへメッセージをPOST送信する（未設定時はDry-run）"""
     payload = json.dumps({"text": message, "content": message}).encode("utf-8")
 
-    if not webhook_url:
+    if not webhook_url or webhook_url == "DRY_RUN_PLACEHOLDER":
         logger.info("WEBHOOK_URL が未設定のため Dry-run モードで出力します。")
         print("\n--- [DRY-RUN 通知プレビュー] ---")
         print(message)
