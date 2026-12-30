@@ -1,0 +1,7 @@
+order_id,store_name,category,amount,status
+ORD-001,新宿店,食品,3200,completed
+ORD-002,渋谷店,雑貨,1800,completed
+ORD-003,新宿店,飲料,950,completed
+ORD-004,池袋店,食品,4500,cancelled
+ORD-005,渋谷店,食品,2700,completed
+ORD-006,新宿店,雑貨,5400,completed
