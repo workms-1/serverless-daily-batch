@@ -26,3 +26,9 @@ variable "time_zone" {
   type        = string
   default     = "Asia/Tokyo"
 }
+
+variable "github_repository" {
+  description = "GitHub repository in owner/repo format allowed for WIF authentication"
+  type        = string
+  default     = "workms-1/serverless-daily-batch"
+}

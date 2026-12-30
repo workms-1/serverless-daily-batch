@@ -22,3 +22,8 @@ output "github_deployer_sa_email" {
   description = "Service account email for GitHub Actions deployment"
   value       = google_service_account.github_deployer.email
 }
+
+output "workload_identity_provider" {
+  description = "Workload Identity Provider resource name for GitHub Actions"
+  value       = google_iam_workload_identity_pool_provider.github_provider.name
+}

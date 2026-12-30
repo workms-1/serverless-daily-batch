@@ -1,0 +1,74 @@
+name: CI/CD Test and Deploy to Cloud Run Jobs
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  SERVICE_NAME: serverless-daily-batch
+
+jobs:
+  test:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  deploy:
+    name: Build and Deploy to Cloud Run Jobs
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via WIF
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.WIF_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Set image variables and configure Docker auth
+        id: meta
+        run: |
+          REGISTRY_HOST=$(printf '%s-docker.%s.%s' "${{ vars.GCP_REGION }}" "pkg" "dev")
+          IMAGE_URI="${REGISTRY_HOST}/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/${{ env.SERVICE_NAME }}"
+          echo "registry_host=${REGISTRY_HOST}" >> "$GITHUB_OUTPUT"
+          echo "image_uri=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
+          gcloud auth configure-docker "${REGISTRY_HOST}" --quiet
+
+      - name: Build and push Docker image
+        run: |
+          docker build -f app/Dockerfile -t "${{ steps.meta.outputs.image_uri }}:${{ github.sha }}" -t "${{ steps.meta.outputs.image_uri }}:latest" .
+          docker push "${{ steps.meta.outputs.image_uri }}:${{ github.sha }}"
+          docker push "${{ steps.meta.outputs.image_uri }}:latest"
+
+      - name: Update Cloud Run Job image
+        run: |
+          gcloud run jobs update "${{ env.SERVICE_NAME }}" \
+            --image="${{ steps.meta.outputs.image_uri }}:${{ github.sha }}" \
+            --region="${{ vars.GCP_REGION }}" \
+            --project="${{ vars.GCP_PROJECT_ID }}"
