@@ -1,0 +1,11 @@
+.git
+.gitignore
+.github
+tests
+docs
+terraform
+__pycache__
+*.pyc
+.env
+.env.*
+README.md
