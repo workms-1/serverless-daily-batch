@@ -101,7 +101,7 @@ resource "google_cloud_scheduler_job" "daily_trigger" {
 
   http_target {
     http_method = "POST"
-    uri         = "https://${var.region}-${local.run_api_host}/apis/${local.run_api_group}${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.daily_batch.name}:run"
+    uri         = "https://${var.region}-${local.run_api_host}/v2/projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.daily_batch.name}:run"
 
     oauth_token {
       service_account_email = google_service_account.scheduler_invoker.email
